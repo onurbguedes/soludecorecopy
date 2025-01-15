@@ -152,7 +152,19 @@ const docTemplate = `{
                     "200": {
                         "description": "Successful login, returns access and refresh tokens",
                         "schema": {
-                            "$ref": "#/definitions/domain.LoginResponse"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/domain.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/domain.LoginResponse"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "500": {
@@ -790,7 +802,22 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/domain.PublicUserServiceLog"
+                                "allOf": [
+                                    {
+                                        "$ref": "#/definitions/domain.SuccessResponse"
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "data": {
+                                                "type": "array",
+                                                "items": {
+                                                    "$ref": "#/definitions/domain.PublicUserServiceLog"
+                                                }
+                                            }
+                                        }
+                                    }
+                                ]
                             }
                         }
                     },
@@ -826,7 +853,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.PublicUserServiceLog"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/domain.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/domain.PublicUserServiceLog"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "400": {
@@ -950,7 +989,19 @@ const docTemplate = `{
                     "200": {
                         "description": "User object",
                         "schema": {
-                            "$ref": "#/definitions/domain.PublicUser"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/domain.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/domain.PublicUser"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "404": {
@@ -1065,10 +1116,22 @@ const docTemplate = `{
                     "200": {
                         "description": "List of users",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/domain.PublicUser"
-                            }
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/domain.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/domain.PublicUser"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "500": {
@@ -1264,7 +1327,7 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "duration": {
-                    "type": "number"
+                    "type": "integer"
                 },
                 "id": {
                     "type": "integer"

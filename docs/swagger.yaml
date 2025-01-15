@@ -120,7 +120,7 @@ definitions:
   domain.PublicUserServiceLog:
     properties:
       duration:
-        type: number
+        type: integer
       id:
         type: integer
       service_id:
@@ -257,7 +257,12 @@ paths:
         "200":
           description: Successful login, returns access and refresh tokens
           schema:
-            $ref: '#/definitions/domain.LoginResponse'
+            allOf:
+            - $ref: '#/definitions/domain.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/domain.LoginResponse'
+              type: object
         "500":
           description: Internal Server Error
           schema:
@@ -659,7 +664,14 @@ paths:
           description: OK
           schema:
             items:
-              $ref: '#/definitions/domain.PublicUserServiceLog'
+              allOf:
+              - $ref: '#/definitions/domain.SuccessResponse'
+              - properties:
+                  data:
+                    items:
+                      $ref: '#/definitions/domain.PublicUserServiceLog'
+                    type: array
+                type: object
             type: array
         "500":
           description: Internal Server Error
@@ -683,7 +695,12 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/domain.PublicUserServiceLog'
+            allOf:
+            - $ref: '#/definitions/domain.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/domain.PublicUserServiceLog'
+              type: object
         "400":
           description: Bad Request
           schema:
@@ -791,7 +808,12 @@ paths:
         "200":
           description: User object
           schema:
-            $ref: '#/definitions/domain.PublicUser'
+            allOf:
+            - $ref: '#/definitions/domain.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/domain.PublicUser'
+              type: object
         "404":
           description: Not Found - User not found
           schema:
@@ -842,9 +864,14 @@ paths:
         "200":
           description: List of users
           schema:
-            items:
-              $ref: '#/definitions/domain.PublicUser'
-            type: array
+            allOf:
+            - $ref: '#/definitions/domain.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/domain.PublicUser'
+                  type: array
+              type: object
         "500":
           description: Internal Server Error
           schema:

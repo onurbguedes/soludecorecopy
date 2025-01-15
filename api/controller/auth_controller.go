@@ -23,7 +23,7 @@ type AuthController struct {
 // @Accept json
 // @Produce json
 // @Param loginRequest body domain.LoginRequest true "Login Request"
-// @Success 200 {object} domain.LoginResponse "Successful login, returns access and refresh tokens"
+// @Success 200 {object} domain.SuccessResponse{data=domain.LoginResponse} "Successful login, returns access and refresh tokens"
 // @Failure 400 {object} domain.ErrorResponse "Bad Request - Invalid input"
 // @Failure 401 {object} domain.ErrorResponse "Unauthorized - Incorrect email or password"
 // @Failure 404 {object} domain.ErrorResponse "Not Found - User not found"
@@ -61,7 +61,7 @@ func (lc *AuthController) Login(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, loginResponse)
+	c.JSON(http.StatusOK, parser.ToSuccessResponse(loginResponse))
 }
 
 // Login Guest
