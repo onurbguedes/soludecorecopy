@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	"strings"
 
@@ -14,11 +15,14 @@ func JwtAuthMiddleware(secret string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		authHeader := c.Request.Header.Get("Authorization")
 		// console log the authHeader
-		fmt.Println("Authorization header")
+		log.Println("> Analyzing authorization header")
 		t := strings.Split(authHeader, " ")
+		log.Println("> Raw token: ", t)
 		if len(t) == 2 {
 			authToken := t[1]
+			log.Println("> Auth token: ", authToken)
 			authorized, err := tokenutil.IsAuthorized(authToken, secret)
+			log.Println("> Is authorized: ", authorized)
 			skip, _ := tokenutil.SkipTokenValidation(authToken)
 			if skip {
 				c.Next()

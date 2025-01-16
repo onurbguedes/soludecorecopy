@@ -152,19 +152,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Successful login, returns access and refresh tokens",
                         "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/domain.SuccessResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/domain.LoginResponse"
-                                        }
-                                    }
-                                }
-                            ]
+                            "$ref": "#/definitions/domain.LoginResponse"
                         }
                     },
                     "500": {
@@ -500,22 +488,10 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "allOf": [
-                                    {
-                                        "$ref": "#/definitions/domain.SuccessResponse"
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "data": {
-                                                "type": "array",
-                                                "items": {
-                                                    "$ref": "#/definitions/domain.HubService"
-                                                }
-                                            }
-                                        }
-                                    }
-                                ]
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/definitions/domain.HubService"
+                                }
                             }
                         }
                     },

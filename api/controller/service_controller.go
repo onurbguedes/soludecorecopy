@@ -2,6 +2,7 @@ package controller
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 
 	"strings"
@@ -95,18 +96,20 @@ func (sc *ServiceController) GetServiceByIdentifier(c *gin.Context) {
 // @Tags Service
 // @Produce json
 // @Param organizationID path int true "Organization ID"
-// @Success 200 {array} domain.SuccessResponse{data=[]domain.HubService}
+// @Success 200 {array} []domain.HubService
 // @Failure 404 {object} domain.ErrorResponse
 // @Failure 500 {object} domain.ErrorResponse
 // @Router /services/organization/{organizationID} [get]
 func (sc *ServiceController) GetServicesByOrganization(c *gin.Context) {
 	organizationID := c.Param("organizationID")
 
+	log.Println("organizationID", organizationID)
 	oID, err := internal.ParseUint(organizationID)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid organizationID"})
 		return
 	}
+	log.Println("oID", oID)
 
 	services, err := sc.ServiceUsecase.GetByOrganization(c, oID)
 	if err != nil {
@@ -117,7 +120,7 @@ func (sc *ServiceController) GetServicesByOrganization(c *gin.Context) {
 			c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: err.Error()})
 		}
 	}
-	c.JSON(http.StatusOK, parser.ToSuccessResponse(services))
+	c.JSON(http.StatusOK, services)
 }
 
 // GetMarketingServices retorna todos os serviços de marketing

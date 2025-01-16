@@ -257,12 +257,7 @@ paths:
         "200":
           description: Successful login, returns access and refresh tokens
           schema:
-            allOf:
-            - $ref: '#/definitions/domain.SuccessResponse'
-            - properties:
-                data:
-                  $ref: '#/definitions/domain.LoginResponse'
-              type: object
+            $ref: '#/definitions/domain.LoginResponse'
         "500":
           description: Internal Server Error
           schema:
@@ -634,14 +629,9 @@ paths:
           description: OK
           schema:
             items:
-              allOf:
-              - $ref: '#/definitions/domain.SuccessResponse'
-              - properties:
-                  data:
-                    items:
-                      $ref: '#/definitions/domain.HubService'
-                    type: array
-                type: object
+              items:
+                $ref: '#/definitions/domain.HubService'
+              type: array
             type: array
         "404":
           description: Not Found
