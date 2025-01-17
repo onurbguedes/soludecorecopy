@@ -13,6 +13,7 @@ func ToPublicService(s domain.Service) domain.PublicService {
 		AppUrl:     s.AppUrl,
 		LastUpdate: s.LastUpdate,
 		Status:     s.Status,
+		Version:    s.Version,
 	}
 }
 

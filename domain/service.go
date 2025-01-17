@@ -23,6 +23,7 @@ type Service struct {
 	LastUpdate    string         `gorm:"size:255"`
 	Status        string         `gorm:"size:255"`
 	Price         float64        `gorm:"not null"`
+	Version       string         `gorm:"size:255;not null"`
 	IsMarketing   bool           `gorm:"not null;default:false"`
 	Organization  []Organization `gorm:"many2many:organization_services;"`
 }
@@ -33,6 +34,7 @@ type PublicService struct {
 	AppUrl     string `json:"app_url"`
 	LastUpdate string `json:"last_update"`
 	Status     string `json:"status"`
+	Version    string `json:"version"`
 }
 
 type HubService struct {

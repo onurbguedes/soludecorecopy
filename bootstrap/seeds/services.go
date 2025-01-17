@@ -29,6 +29,7 @@ func SeedServices(db *gorm.DB) error {
 				Tags:          "IA;Microbiologia;Antibióticos",
 				LastUpdate:    "2021-09-01",
 				Status:        "Online",
+				Version:       "1.0.0",
 				Price:         0.00,
 				IsMarketing:   true,
 			},
