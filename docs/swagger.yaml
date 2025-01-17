@@ -46,6 +46,10 @@ definitions:
         type: string
       status:
         type: string
+      tags:
+        items:
+          type: string
+        type: array
     type: object
   domain.LoginRequest:
     properties:
@@ -490,6 +494,40 @@ paths:
       summary: Update Service
       tags:
       - Service
+  /services/{serviceID}/application:
+    get:
+      consumes:
+      - application/json
+      description: Logs that a user started using a service, returns log ID and public
+        service data
+      parameters:
+      - description: Service ID
+        in: path
+        name: serviceID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.UseService'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      summary: Start using a service (create a usage log)
+      tags:
+      - Service
   /services/{serviceID}/organization/{organizationID}:
     post:
       description: Links the service to an organization
@@ -520,45 +558,6 @@ paths:
           schema:
             $ref: '#/definitions/domain.ErrorResponse'
       summary: Set Service Availability
-      tags:
-      - Service
-  /services/{serviceID}/use:
-    post:
-      consumes:
-      - application/json
-      description: Logs that a user started using a service, returns log ID and public
-        service data
-      parameters:
-      - description: Service ID
-        in: path
-        name: serviceID
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/domain.SuccessResponse'
-            - properties:
-                data:
-                  $ref: '#/definitions/domain.UseService'
-              type: object
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/domain.ErrorResponse'
-        "404":
-          description: Not Found
-          schema:
-            $ref: '#/definitions/domain.ErrorResponse'
-        "500":
-          description: Internal Server Error
-          schema:
-            $ref: '#/definitions/domain.ErrorResponse'
-      summary: Start using a service (create a usage log)
       tags:
       - Service
   /services/heartbeat:

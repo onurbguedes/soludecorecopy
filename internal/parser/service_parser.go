@@ -24,6 +24,7 @@ func ToHubService(s domain.Service) domain.HubService {
 		Name:          s.Name,
 		IconUrl:       s.IconUrl,
 		Description:   s.Description,
+		Tags:          internal.ParseDelimitedStrings(s.Tags),
 		ScreenshotUrl: s.ScreenshotUrl,
 		LastUpdate:    s.LastUpdate,
 		Status:        s.Status,

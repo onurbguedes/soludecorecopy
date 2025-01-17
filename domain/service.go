@@ -38,14 +38,15 @@ type PublicService struct {
 }
 
 type HubService struct {
-	ID            uint    `json:"id"`
-	Name          string  `json:"name"`
-	IconUrl       string  `json:"icon_url"`
-	Description   string  `json:"description"`
-	ScreenshotUrl string  `json:"screenshot_url"`
-	LastUpdate    string  `json:"last_update"`
-	Status        string  `json:"status"`
-	Price         float64 `json:"price"`
+	ID            uint     `json:"id"`
+	Name          string   `json:"name"`
+	IconUrl       string   `json:"icon_url"`
+	Description   string   `json:"description"`
+	Tags          []string `json:"tags"`
+	ScreenshotUrl string   `json:"screenshot_url"`
+	LastUpdate    string   `json:"last_update"`
+	Status        string   `json:"status"`
+	Price         float64  `json:"price"`
 }
 
 type MarketingService struct {

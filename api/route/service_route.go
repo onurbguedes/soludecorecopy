@@ -19,13 +19,13 @@ func NewServiceRouter(env *bootstrap.Env, timeout time.Duration, db *gorm.DB, gr
 		Env:            env,
 	}
 
-	group.POST("/services", sc.CreateService)
+	group.POST("/service", sc.CreateService)
 	group.GET("/services", sc.FetchServices)
-	group.GET("/services/:identifier", sc.GetServiceByIdentifier)
-	group.POST("/services/:serviceID/organization/:organizationID", sc.SetServiceAvailabilityToOrganization)
+	group.GET("/service/info", sc.GetServiceByIdentifier)
+	group.GET("/service/:serviceID/application", sc.GetServiceApplication) // "start" usage
+	group.POST("/service/:serviceID/organization/:organizationID", sc.SetServiceAvailabilityToOrganization)
 	group.GET("/services/organization", sc.GetServicesByOrganization)
-	group.PUT("/services/:serviceID", sc.UpdateService)
-	group.DELETE("/services/:serviceID", sc.DeleteService)
-	group.POST("/services/:serviceID/use", sc.UseService)   // "start" usage
-	group.PATCH("/services/heartbeat", sc.HeartbeatService) // "update" usage duration
+	group.PUT("/service/:serviceID", sc.UpdateService)
+	group.DELETE("/service/:serviceID", sc.DeleteService)
+	group.PATCH("/service/heartbeat", sc.HeartbeatService) // "update" usage duration
 }

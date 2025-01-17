@@ -163,7 +163,7 @@ func (sc *ServiceController) SetServiceAvailabilityToOrganization(c *gin.Context
 	c.JSON(http.StatusOK, domain.SuccessResponse{Message: "Service availability set successfully."})
 }
 
-// UseService
+// GetServiceApplication
 // @Summary Start using a service (create a usage log)
 // @Description Logs that a user started using a service, returns log ID and public service data
 // @Tags Service
@@ -174,8 +174,8 @@ func (sc *ServiceController) SetServiceAvailabilityToOrganization(c *gin.Context
 // @Failure 400 {object} domain.ErrorResponse
 // @Failure 404 {object} domain.ErrorResponse
 // @Failure 500 {object} domain.ErrorResponse
-// @Router /services/{serviceID}/use [post]
-func (sc *ServiceController) UseService(c *gin.Context) {
+// @Router /services/{serviceID}/application [get]
+func (sc *ServiceController) GetServiceApplication(c *gin.Context) {
 	// 1) Parse serviceID from path
 	serviceIDParam := c.Param("serviceID")
 	var sID uint
