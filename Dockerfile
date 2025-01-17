@@ -27,7 +27,7 @@ RUN go mod download
 RUN go install github.com/swaggo/swag/cmd/swag@latest
 COPY . .
 RUN swag init -g cmd/main.go
-RUN go build -ldflags='-s -w -extldflags "-static"' -o ${APP_BINARY_NAME} cmd/main.go
+RUN go build -ldflags='-s -w -extldflags "-static"' -o /app/platform-core cmd/main.go
 
 # Run Binary
 FROM scratch AS runner
@@ -48,10 +48,10 @@ ENV REFRESH_TOKEN_EXPIRY_HOUR=${REFRESH_TOKEN_EXPIRY_HOUR}
 ENV ACCESS_TOKEN_SECRET=${ACCESS_TOKEN_SECRET}
 ENV REFRESH_TOKEN_SECRET=${REFRESH_TOKEN_SECRET}
 
-COPY --from=builder /app/${APP_BINARY_NAME} /${APP_BINARY_NAME}
+COPY --from=builder /app/platform-core /platform-core
 COPY --from=builder /app/docs/swagger.json /docs/swagger.json
 COPY --from=builder /app/docs/swagger.yaml /docs/swagger.yaml
 
 EXPOSE 8080
 
-CMD ["/${APP_BINARY_NAME}"]
+CMD ["/platform-core"]          
