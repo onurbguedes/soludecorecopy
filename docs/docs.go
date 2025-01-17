@@ -463,7 +463,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/services/organization/{organizationID}": {
+        "/services/organization": {
             "get": {
                 "description": "Gets all services linked to an organization",
                 "produces": [

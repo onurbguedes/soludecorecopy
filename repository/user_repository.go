@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 	"errors"
-	"log"
 
 	"time"
 
@@ -51,8 +50,6 @@ func (r *userRepository) GetByEmail(ctx context.Context, email string) (domain.U
 		}
 		return user, domain.ErrDataBaseInternalError
 	}
-	log.Default().Println(user.Email)
-	log.Println(user.Organization.Name)
 	return user, nil
 }
 
@@ -68,8 +65,6 @@ func (r *userRepository) GetByID(ctx context.Context, id uint) (domain.User, err
 		}
 		return user, domain.ErrDataBaseInternalError
 	}
-	log.Default().Println(user.Email)
-	log.Println(user.Organization.Name)
 	return user, nil
 }
 

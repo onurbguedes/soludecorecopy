@@ -2,14 +2,12 @@ package controller
 
 import (
 	"fmt"
-	"log"
 	"net/http"
 
 	"strings"
 
 	"github.com/gabrielfmcoelho/platform-core/bootstrap"
 	"github.com/gabrielfmcoelho/platform-core/domain"
-	"github.com/gabrielfmcoelho/platform-core/internal"
 	"github.com/gabrielfmcoelho/platform-core/internal/parser"
 	"github.com/gabrielfmcoelho/platform-core/internal/tokenutil"
 	"github.com/gin-gonic/gin"
@@ -99,19 +97,18 @@ func (sc *ServiceController) GetServiceByIdentifier(c *gin.Context) {
 // @Success 200 {array} []domain.HubService
 // @Failure 404 {object} domain.ErrorResponse
 // @Failure 500 {object} domain.ErrorResponse
-// @Router /services/organization/{organizationID} [get]
+// @Router /services/organization [get]
 func (sc *ServiceController) GetServicesByOrganization(c *gin.Context) {
-	organizationID := c.Param("organizationID")
-
-	log.Println("organizationID", organizationID)
-	oID, err := internal.ParseUint(organizationID)
+	// 2) extract OrganizationID from jwt token
+	authHeader := c.Request.Header.Get("Authorization")
+	t := strings.Split(authHeader, " ")
+	authToken := t[1]
+	oID, err := tokenutil.ExtractIDFromToken(authToken, sc.Env.AccessTokenSecret)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid organizationID"})
-		return
+		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: err.Error()})
 	}
-	log.Println("oID", oID)
 
-	services, err := sc.ServiceUsecase.GetByOrganization(c, oID)
+	services, err := sc.ServiceUsecase.GetByOrganization(c, uint(oID))
 	if err != nil {
 		switch err {
 		case domain.ErrNotFound:
@@ -212,15 +209,9 @@ func (sc *ServiceController) UseService(c *gin.Context) {
 	if err != nil {
 		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: err.Error()})
 	}
-	uID, err := internal.ParseUint(userID)
-
-	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid userID"})
-		return
-	}
 
 	// 3) Call usecase
-	service, logID, err := sc.ServiceUsecase.Use(c, uID, sID)
+	service, logID, err := sc.ServiceUsecase.Use(c, uint(userID), sID)
 	if err != nil {
 		switch err {
 		case domain.ErrNotFound:

@@ -83,13 +83,13 @@ func (au *AuthUsecase) LoginGuestUser(c context.Context, accessSecret string, ac
 	}
 
 	// create access token
-	accessToken, err := au.CreateAccessToken(&user, "accessSecret", 1)
+	accessToken, err := au.CreateAccessToken(&user, accessSecret, accessExpiry)
 	if err != nil {
 		return nil, err
 	}
 
 	// create refresh token
-	refreshToken, err := au.CreateRefreshToken(&user, "refreshSecret", 1)
+	refreshToken, err := au.CreateRefreshToken(&user, refreshSecret, accessExpiry)
 	if err != nil {
 		return nil, err
 	}

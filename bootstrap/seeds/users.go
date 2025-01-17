@@ -43,7 +43,7 @@ func SeedUsers(db *gorm.DB) error {
 				Email:          "guest@solude.tech",
 				Password:       "123",
 				OrganizationID: 4,
-				RoleID:         3, // Ex: Role Guest
+				RoleID:         4, // Ex: Role Guest
 			},
 		}
 

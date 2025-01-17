@@ -23,7 +23,7 @@ func NewServiceRouter(env *bootstrap.Env, timeout time.Duration, db *gorm.DB, gr
 	group.GET("/services", sc.FetchServices)
 	group.GET("/services/:identifier", sc.GetServiceByIdentifier)
 	group.POST("/services/:serviceID/organization/:organizationID", sc.SetServiceAvailabilityToOrganization)
-	group.GET("/services/organization/:organizationID", sc.GetServicesByOrganization)
+	group.GET("/services/organization", sc.GetServicesByOrganization)
 	group.PUT("/services/:serviceID", sc.UpdateService)
 	group.DELETE("/services/:serviceID", sc.DeleteService)
 	group.POST("/services/:serviceID/use", sc.UseService)   // "start" usage

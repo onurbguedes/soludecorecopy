@@ -1,7 +1,6 @@
 package controller
 
 import (
-	"log"
 	"net/http"
 
 	"github.com/gabrielfmcoelho/platform-core/bootstrap"
@@ -74,8 +73,6 @@ func (lc *AuthController) Login(c *gin.Context) {
 // @Failure 500 {object} domain.ErrorResponse "Internal Server Error"
 // @Router /login-guest [post]
 func (lc *AuthController) LoginGuest(c *gin.Context) {
-	log.Println("Requesting IP")
-
 	loginResponse, err := lc.AuthUsecase.LoginGuestUser(
 		c,
 		lc.Env.AccessTokenSecret,

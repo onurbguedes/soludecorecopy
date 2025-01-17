@@ -613,7 +613,7 @@ paths:
       summary: Get Marketing Services
       tags:
       - Service
-  /services/organization/{organizationID}:
+  /services/organization:
     get:
       description: Gets all services linked to an organization
       parameters:
