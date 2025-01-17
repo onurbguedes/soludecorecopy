@@ -170,7 +170,7 @@ func (sc *ServiceController) SetServiceAvailabilityToOrganization(c *gin.Context
 // @Accept json
 // @Produce json
 // @Param serviceID path int true "Service ID"
-// @Success 200 {object} domain.SuccessResponse{data=domain.UseService}
+// @Success 200 {object} domain.UseService
 // @Failure 400 {object} domain.ErrorResponse
 // @Failure 404 {object} domain.ErrorResponse
 // @Failure 500 {object} domain.ErrorResponse
@@ -208,7 +208,7 @@ func (sc *ServiceController) UseService(c *gin.Context) {
 	service.LogID = logID
 
 	// 4) Return result
-	c.JSON(http.StatusOK, parser.ToSuccessResponse(service))
+	c.JSON(http.StatusOK, service)
 }
 
 // HeartbeatService

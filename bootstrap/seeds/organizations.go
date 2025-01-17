@@ -43,7 +43,7 @@ func SeedOrganizations(db *gorm.DB) error {
 				RoleID:   2,
 			},
 			{
-				Name:    "Guest Organization",
+				Name:    "Organização Convidada",
 				LogoUrl: "https://example.com/logo-beta.png",
 				RoleID:  3, // por exemplo, se 3 = "Guest"
 			},

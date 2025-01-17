@@ -609,7 +609,7 @@ paths:
             $ref: '#/definitions/domain.ErrorResponse'
       summary: Get Marketing Services
       tags:
-      - Service
+      - Website Service
   /services/organization:
     get:
       description: Gets all services linked to an organization

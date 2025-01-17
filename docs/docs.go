@@ -426,7 +426,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Service"
+                    "Website Service"
                 ],
                 "summary": "Get Marketing Services",
                 "responses": {
