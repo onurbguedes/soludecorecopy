@@ -53,4 +53,6 @@ COPY --from=builder /app/${APP_BINARY_NAME} /${APP_BINARY_NAME}
 COPY --from=builder /app/docs/swagger.json /docs/swagger.json
 COPY --from=builder /app/docs/swagger.yaml /docs/swagger.yaml
 
+EXPOSE 8080
+
 CMD ["/${SERVER_BINARY_NAME}"]
