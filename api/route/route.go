@@ -29,6 +29,7 @@ func Setup(env *bootstrap.Env, timeout time.Duration, db *gorm.DB, router *gin.E
 	publicRouter := router.Group("/")
 	//NewSignupRouter(env, timeout, db, publicRouter)
 	NewAuthRouter(env, timeout, db, publicRouter)
+	NewPublicWebsiteRouter(env, timeout, db, publicRouter)
 	//NewRefreshTokenRouter(env, timeout, db, publicRouter)
 
 	// All Private APIs

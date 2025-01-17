@@ -37,6 +37,7 @@ func ToMarketingService(s domain.Service) domain.MarketingService {
 		ID:            s.ID,
 		IconUrl:       s.IconUrl,
 		MarketingName: s.MarketingName,
+		ScreenshotUrl: s.ScreenshotUrl,
 		TagLine:       s.TagLine,
 		Description:   s.Description,
 		Benefits:      internal.ParseDelimitedStrings(s.Benefits),

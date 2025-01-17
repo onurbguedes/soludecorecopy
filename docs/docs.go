@@ -435,22 +435,7 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "allOf": [
-                                    {
-                                        "$ref": "#/definitions/domain.SuccessResponse"
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "data": {
-                                                "type": "array",
-                                                "items": {
-                                                    "$ref": "#/definitions/domain.MarketingService"
-                                                }
-                                            }
-                                        }
-                                    }
-                                ]
+                                "$ref": "#/definitions/domain.MarketingService"
                             }
                         }
                     },
@@ -1245,6 +1230,9 @@ const docTemplate = `{
                 "marketing_name": {
                     "type": "string"
                 },
+                "screenshot_url": {
+                    "type": "string"
+                },
                 "tag_line": {
                     "type": "string"
                 },
@@ -1272,6 +1260,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "status": {
+                    "type": "string"
+                },
+                "version": {
                     "type": "string"
                 }
             }

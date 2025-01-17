@@ -49,7 +49,7 @@ func main() {
 	// CORS
 	router.Use(cors.New(cors.Config{
 		//AllowAllOrigins: true,
-		AllowOrigins:     []string{"http://localhost:3000"},
+		AllowOrigins:     []string{"http://localhost:3000", "http://localhost:3001"},
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 		AllowHeaders:     []string{"*"},
 		AllowCredentials: true,

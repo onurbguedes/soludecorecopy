@@ -82,6 +82,8 @@ definitions:
         type: integer
       marketing_name:
         type: string
+      screenshot_url:
+        type: string
       tag_line:
         type: string
       tags:
@@ -100,6 +102,8 @@ definitions:
       name:
         type: string
       status:
+        type: string
+      version:
         type: string
     type: object
   domain.PublicUser:
@@ -597,14 +601,7 @@ paths:
           description: OK
           schema:
             items:
-              allOf:
-              - $ref: '#/definitions/domain.SuccessResponse'
-              - properties:
-                  data:
-                    items:
-                      $ref: '#/definitions/domain.MarketingService'
-                    type: array
-                type: object
+              $ref: '#/definitions/domain.MarketingService'
             type: array
         "500":
           description: Internal Server Error

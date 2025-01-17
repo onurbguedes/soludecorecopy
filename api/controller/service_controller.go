@@ -120,23 +120,6 @@ func (sc *ServiceController) GetServicesByOrganization(c *gin.Context) {
 	c.JSON(http.StatusOK, services)
 }
 
-// GetMarketingServices retorna todos os serviços de marketing
-// @Summary Get Marketing Services
-// @Description Gets all marketing services
-// @Tags Service
-// @Produce json
-// @Success 200 {array} domain.SuccessResponse{data=[]domain.MarketingService}
-// @Failure 500 {object} domain.ErrorResponse
-// @Router /services/marketing [get]
-func (sc *ServiceController) GetMarketingServices(c *gin.Context) {
-	services, err := sc.ServiceUsecase.GetMarketing(c)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: err.Error()})
-		return
-	}
-	c.JSON(http.StatusOK, parser.ToSuccessResponse(services))
-}
-
 // SetServiceAvailabilityToOrganization vincula um service a uma organização
 // @Summary Set Service Availability
 // @Description Links the service to an organization

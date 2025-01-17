@@ -52,6 +52,7 @@ type MarketingService struct {
 	ID            uint     `json:"id"`
 	IconUrl       string   `json:"icon_url"`
 	MarketingName string   `json:"marketing_name"`
+	ScreenshotUrl string   `json:"screenshot_url"`
 	TagLine       string   `json:"tag_line"`
 	Description   string   `json:"description"`
 	Benefits      []string `json:"benefits"`
