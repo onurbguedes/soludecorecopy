@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"log"
 
 	"time"
 
@@ -41,24 +42,34 @@ func (r *userRepository) Fetch(ctx context.Context) ([]domain.User, error) {
 // GetByEmail retorna um usuário específico com base no email
 func (r *userRepository) GetByEmail(ctx context.Context, email string) (domain.User, error) {
 	var user domain.User
-	if err := r.db.WithContext(ctx).Where("email = ?", email).First(&user).Error; err != nil {
+	if err := r.db.WithContext(ctx).
+		Preload("Role").
+		Preload("Organization").
+		Where("email = ?", email).First(&user).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return user, domain.ErrUserEmailNotFound
 		}
 		return user, domain.ErrDataBaseInternalError
 	}
+	log.Default().Println(user.Email)
+	log.Println(user.Organization.Name)
 	return user, nil
 }
 
 // GetByID retorna um usuário específico com base no ID
 func (r *userRepository) GetByID(ctx context.Context, id uint) (domain.User, error) {
 	var user domain.User
-	if err := r.db.WithContext(ctx).First(&user, id).Error; err != nil {
+	if err := r.db.WithContext(ctx).
+		Preload("Role").
+		Preload("Organization").
+		First(&user, id).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return user, domain.ErrNotFound
 		}
 		return user, domain.ErrDataBaseInternalError
 	}
+	log.Default().Println(user.Email)
+	log.Println(user.Organization.Name)
 	return user, nil
 }
 

@@ -2,28 +2,17 @@ package tokenutil
 
 import (
 	"fmt"
-	"log"
 	"time"
 
 	"github.com/gabrielfmcoelho/platform-core/domain"
+	"github.com/gabrielfmcoelho/platform-core/internal/parser"
 	jwt "github.com/golang-jwt/jwt/v4"
 )
-
-// parse gorm ID of type uint to hex string
-func parseUintToHex(id uint) string {
-	return fmt.Sprintf("%x", id)
-}
 
 func CreateAccessToken(user *domain.User, secret string, expiry int) (accessToken string, err error) {
 	nowTime := time.Now()
 	expireTime := nowTime.Add(time.Hour * time.Duration(expiry))
-	claims := &domain.JwtCustomClaims{
-		UserRoleID: user.Role.ID,
-		RegisteredClaims: jwt.RegisteredClaims{
-			Subject:   parseUintToHex(user.ID),
-			ExpiresAt: jwt.NewNumericDate(expireTime),
-		},
-	}
+	claims := parser.ToJwtCustomClaims(user, expireTime)
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	t, err := token.SignedString([]byte(secret))
 	if err != nil {
@@ -35,13 +24,7 @@ func CreateAccessToken(user *domain.User, secret string, expiry int) (accessToke
 func CreateRefreshToken(user *domain.User, secret string, expiry int) (refreshToken string, err error) {
 	nowTime := time.Now()
 	expireTime := nowTime.Add(time.Hour * time.Duration(expiry))
-	claimsRefresh := &domain.JwtCustomRefreshClaims{
-		UserRoleID: user.Role.ID,
-		RegisteredClaims: jwt.RegisteredClaims{
-			Subject:   parseUintToHex(user.ID),
-			ExpiresAt: jwt.NewNumericDate(expireTime),
-		},
-	}
+	claimsRefresh := parser.ToJwtCustomRefreshClaims(user, expireTime)
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claimsRefresh)
 	rt, err := token.SignedString([]byte(secret))
 	if err != nil {
@@ -74,16 +57,12 @@ func ExtractIDFromToken(requestToken string, secret string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-
-	log.Default().Println("Extracting ID from token", token)
 	claims, ok := token.Claims.(jwt.MapClaims)
-	log.Default().Println("Extracting ID from token", claims)
-
 	if !ok && !token.Valid {
 		return "", fmt.Errorf("invalid token")
 	}
 
-	return claims["sub"].(string), nil
+	return claims["user_id"].(string), nil
 }
 
 func SkipTokenValidation(requestToken string) (bool, error) {
