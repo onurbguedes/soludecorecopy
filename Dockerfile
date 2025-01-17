@@ -31,7 +31,6 @@ RUN go build -ldflags='-s -w -extldflags "-static"' -o ${APP_BINARY_NAME} cmd/ma
 
 # Run Binary
 FROM scratch AS runner
-ARG APP_BINARY_NAME=abare-server
 
 ENV APP_BINARY_NAME=${APP_BINARY_NAME}
 ENV APP_ENV=${APP_ENV}
@@ -55,4 +54,4 @@ COPY --from=builder /app/docs/swagger.yaml /docs/swagger.yaml
 
 EXPOSE 8080
 
-CMD ["/${SERVER_BINARY_NAME}"]
+CMD ["/${APP_BINARY_NAME}"]
