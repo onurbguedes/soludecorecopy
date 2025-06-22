@@ -3,8 +3,11 @@ package route
 import (
 	"time"
 
+	"github.com/gabrielfmcoelho/platform-core/api/controller"
 	"github.com/gabrielfmcoelho/platform-core/api/middleware"
 	"github.com/gabrielfmcoelho/platform-core/bootstrap"
+	"github.com/gabrielfmcoelho/platform-core/repository"
+	"github.com/gabrielfmcoelho/platform-core/usecase"
 
 	//_ "github.com/gabrielfmcoelho/platform-coredocs"
 	"github.com/gin-gonic/gin"
@@ -30,6 +33,7 @@ func Setup(env *bootstrap.Env, timeout time.Duration, db *gorm.DB, router *gin.E
 	//NewSignupRouter(env, timeout, db, publicRouter)
 	NewAuthRouter(env, timeout, db, publicRouter)
 	NewPublicWebsiteRouter(env, timeout, db, publicRouter)
+	NewOrganizationRouter(env, timeout, db, publicRouter)
 	//NewRefreshTokenRouter(env, timeout, db, publicRouter)
 
 	// All Private APIs
@@ -40,4 +44,22 @@ func Setup(env *bootstrap.Env, timeout time.Duration, db *gorm.DB, router *gin.E
 	NewServiceRouter(env, timeout, db, protectedRouter)
 	//NewProfileRouter(env, timeout, db, protectedRouter)
 	//NewTaskRouter(env, timeout, db, protectedRouter)
+}
+
+// NewOrganizationRouter registers organization endpoints
+func NewOrganizationRouter(env *bootstrap.Env, timeout time.Duration, db *gorm.DB, group *gin.RouterGroup) {
+	orgRepo := repository.NewOrganizationRepository(db)
+	userLogRepo := repository.NewUserLogRepository(db)
+	serviceRepo := repository.NewServiceRepository(db)
+	orgUsecase := usecase.NewOrganizationUsecase(orgRepo, userLogRepo, serviceRepo)
+	orgController := &controller.OrganizationController{
+		OrganizationUsecase: orgUsecase,
+		Env:                 env,
+	}
+	group.POST("/organization", orgController.CreateOrganization)
+	group.PATCH("/organization/:id/reset-code", orgController.ResetOrganizationCode)
+	group.GET("/organization/:id/users", orgController.GetUsersByOrganization)
+	group.GET("/organization/:id/user-statistics", orgController.GetUserStatisticsByOrganization)
+	group.GET("/organization/:id/service-categories", orgController.GetServiceCategoriesByOrganization)
+	group.DELETE("/organization/:id", orgController.DeleteOrganization)
 }

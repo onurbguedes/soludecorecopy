@@ -21,7 +21,8 @@ type UserLogRepository interface {
 	Fetch(ctx context.Context) ([]UserLog, error)
 	GetByUserID(ctx context.Context, userID uint) ([]UserLog, error)
 	GetByDate(ctx context.Context, userID uint, date time.Time) ([]UserLog, error)
-	DeleteByID(ctx context.Context, userLogID uint) error
+	GetUserStatistics(ctx context.Context, userID uint) (lastAccess time.Time, accessCount30 int64, err error)
+	DeleteByID(ctx context.Context, id uint) error
 }
 
 type UserLogUsecase interface {

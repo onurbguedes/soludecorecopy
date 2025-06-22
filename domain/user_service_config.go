@@ -2,6 +2,7 @@ package domain
 
 import (
 	"context"
+	"time"
 
 	"gorm.io/gorm"
 )
@@ -11,11 +12,14 @@ import (
 // MANY TO ONE WITH SERVICE
 
 type UserServiceConfig struct {
-	gorm.Model
-	UserID       uint `gorm:"not null;Index"`
-	UserConfigID uint `gorm:"not null;Index"`
-	ServiceID    uint `gorm:"not null;Index"`
-	IsPinned     bool `gorm:"default:false"`
+	ID           uint           `gorm:"primarykey" json:"id"`
+	CreatedAt    time.Time      `json:"created_at"`
+	UpdatedAt    time.Time      `json:"updated_at"`
+	DeletedAt    gorm.DeletedAt `gorm:"index" json:"deleted_at"`
+	UserConfigID uint           `gorm:"not null"`
+	ServiceID    uint           `gorm:"not null"`
+	IsFavorite   bool           `gorm:"default:false"`
+	IsEnabled    bool           `gorm:"default:true"`
 }
 
 type UserServiceConfigRepository interface {

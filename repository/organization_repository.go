@@ -70,18 +70,20 @@ func (r *organizationRepository) GetByName(ctx context.Context, name string) (do
 	return org, nil
 }
 
-// GetUsers retorna os usuários de uma Organização
-func (r *organizationRepository) GetUsers(ctx context.Context, organizationID uint) ([]domain.User, error) {
-	var org domain.Organization
+// GetUsers retorna os usuários de uma Organização com paginação
+func (r *organizationRepository) GetUsers(ctx context.Context, organizationID, limit, offset uint) ([]domain.User, error) {
+	var users []domain.User
 	if err := r.db.WithContext(ctx).
-		Preload("Users").
-		First(&org, organizationID).Error; err != nil {
+		Where("organization_id = ?", organizationID).
+		Limit(int(limit)).
+		Offset(int(offset)).
+		Find(&users).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, domain.ErrNotFound
 		}
 		return nil, err
 	}
-	return org.Users, nil
+	return users, nil
 }
 
 // GetSubscribedServices retorna os serviços que a Organização está inscrita (many2many)
@@ -128,10 +130,27 @@ func (r *organizationRepository) Update(ctx context.Context, organizationID uint
 	return nil
 }
 
-// Delete remove (fisicamente) uma Organização
+// Delete remove (soft delete) uma Organização
 func (r *organizationRepository) Delete(ctx context.Context, organizationID uint) error {
 	if err := r.db.WithContext(ctx).Delete(&domain.Organization{}, organizationID).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return domain.ErrNotFound
+		}
 		return err
 	}
 	return nil
+}
+
+// GetByCode retorna uma Organização específica baseada no código
+func (r *organizationRepository) GetByCode(ctx context.Context, code string) (domain.Organization, error) {
+	var org domain.Organization
+	if err := r.db.WithContext(ctx).
+		Where("code = ?", code).
+		First(&org).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return org, domain.ErrNotFound
+		}
+		return org, err
+	}
+	return org, nil
 }

@@ -2,6 +2,7 @@ package domain
 
 import (
 	"context"
+	"time"
 
 	"gorm.io/gorm"
 )
@@ -9,7 +10,10 @@ import (
 // MANY TO MANY WITH ORGANIZATION
 
 type Service struct {
-	gorm.Model
+	ID            uint           `gorm:"primarykey" json:"id"`
+	CreatedAt     time.Time      `json:"created_at"`
+	UpdatedAt     time.Time      `json:"updated_at"`
+	DeletedAt     gorm.DeletedAt `gorm:"index" json:"deleted_at"`
 	MarketingName string         `gorm:"size:255;uniqueIndex;not null"`
 	Name          string         `gorm:"size:255;uniqueIndex;not null"`
 	Description   string         `gorm:"size:255;not null"`
@@ -79,6 +83,7 @@ type ServiceRepository interface {
 	GetByOrganization(ctx context.Context, organizationID uint) ([]Service, error)
 	GetMarketing(ctx context.Context) ([]Service, error)
 	SetAvailabilityToOrganization(ctx context.Context, serviceID uint, organizationID uint) error
+	UnsetAvailabilityToOrganization(ctx context.Context, serviceID uint, organizationID uint) error
 	Update(ctx context.Context, serviceID uint, service *Service) error
 	Delete(ctx context.Context, serviceID uint) error
 }
@@ -90,6 +95,7 @@ type ServiceUsecase interface {
 	GetByOrganization(ctx context.Context, organizationID uint) ([]HubService, error)
 	GetMarketing(ctx context.Context) ([]MarketingService, error)
 	SetAvailabilityToOrganization(ctx context.Context, serviceID uint, organizationID uint) error
+	UnsetAvailabilityToOrganization(ctx context.Context, serviceID uint, organizationID uint) error
 	Use(ctx context.Context, userID uint, serviceID uint) (UseService, uint, error)
 	Heartbeat(ctx context.Context, logID uint, duration int) error
 	Update(ctx context.Context, serviceID uint, service *Service) error

@@ -12,14 +12,16 @@ import (
 )
 
 type UserUsecase struct {
-	userRepository domain.UserRepository
-	contextTimeout time.Duration
+	userRepository         domain.UserRepository
+	organizationRepository domain.OrganizationRepository
+	contextTimeout         time.Duration
 }
 
-func NewUserUsecase(userRepository domain.UserRepository, timeout time.Duration) *UserUsecase {
+func NewUserUsecase(userRepository domain.UserRepository, organizationRepository domain.OrganizationRepository, timeout time.Duration) *UserUsecase {
 	return &UserUsecase{
-		userRepository: userRepository,
-		contextTimeout: timeout,
+		userRepository:         userRepository,
+		organizationRepository: organizationRepository,
+		contextTimeout:         timeout,
 	}
 }
 
@@ -31,14 +33,33 @@ func (uu *UserUsecase) Create(c context.Context, createUser *domain.CreateUser) 
 	if err == nil {
 		return domain.ErrUserAlreadyExists
 	}
+	if !errors.Is(err, domain.ErrUserEmailNotFound) {
+		return err
+	}
+
+	org, err := uu.organizationRepository.GetByCode(ctx, createUser.OrganizationCode)
+	if err != nil {
+		if errors.Is(err, domain.ErrNotFound) {
+			return errors.New("organization with the given code not found")
+		}
+		return err
+	}
 
 	hashedPassword, err := password.HashPassword(createUser.Password)
 	if err != nil {
 		return err
 	}
-	createUser.Password = hashedPassword
 
-	user := parser.ToUser(createUser)
+	user := &domain.User{
+		Email:          createUser.Email,
+		Password:       hashedPassword,
+		OrganizationID: org.ID,
+		RoleID:         createUser.RoleID,
+		Bio: domain.UserBio{
+			FirstName: createUser.FirstName,
+			SurName:   createUser.LastName,
+		},
+	}
 
 	err = uu.userRepository.Create(ctx, user)
 	if err != nil {
@@ -104,11 +125,30 @@ func (uu *UserUsecase) GetByIdentifier(c context.Context, identifier string) (do
 	return parser.ToPublicUser(user), nil
 }
 
-func (uu *UserUsecase) Update(c context.Context, userID uint, user *domain.User) error {
+func (uu *UserUsecase) Update(c context.Context, authenticatedUserID, targetUserID uint, req *domain.UpdateUserRequest) error {
 	ctx, cancel := context.WithTimeout(c, uu.contextTimeout)
 	defer cancel()
 
-	err := uu.userRepository.Update(ctx, userID, user)
+	// Permission check: User can only update their own profile.
+	// (Future enhancement: Admins can update any user in their organization).
+	if authenticatedUserID != targetUserID {
+		return errors.New("you are not authorized to update this user")
+	}
+
+	userToUpdate, err := uu.userRepository.GetByID(ctx, targetUserID)
+	if err != nil {
+		return err // Handle not found or other errors
+	}
+
+	// Update fields if they are provided in the request
+	if req.FirstName != "" {
+		userToUpdate.Bio.FirstName = req.FirstName
+	}
+	if req.LastName != "" {
+		userToUpdate.Bio.SurName = req.LastName
+	}
+
+	err = uu.userRepository.Update(ctx, userToUpdate.ID, &userToUpdate)
 	if err != nil {
 		if errors.Is(err, domain.ErrDataBaseInternalError) {
 			return domain.ErrDataBaseInternalError

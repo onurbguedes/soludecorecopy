@@ -11,5 +11,6 @@ func ToPublicOrganization(org domain.Organization) domain.PublicOrganization {
 		Name:     org.Name,
 		Nickname: org.Nickname,
 		LogoUrl:  org.LogoUrl,
+		Code:     org.Code,
 	}
 }

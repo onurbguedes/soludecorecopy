@@ -2,6 +2,7 @@ package domain
 
 import (
 	"context"
+	"time"
 
 	"gorm.io/gorm"
 )
@@ -9,13 +10,16 @@ import (
 // ONE TO ONE WITH USER
 
 type UserMetrics struct {
-	gorm.Model
-	UserID             uint   `gorm:"not null;uniqueIndex"`
-	FavoriteServiceID  uint   `gorm:""`
-	LastIP             string `gorm:"size:255"`
-	LastLogin          string `gorm:"size:255"`
-	TotalLogins        int    `gorm:"size:255"`
-	TotalUsageDuration int    `gorm:"size:255"`
+	ID                 uint           `gorm:"primarykey" json:"id"`
+	CreatedAt          time.Time      `json:"created_at"`
+	UpdatedAt          time.Time      `json:"updated_at"`
+	DeletedAt          gorm.DeletedAt `gorm:"index" json:"deleted_at"`
+	UserID             uint           `gorm:"not null;uniqueIndex"`
+	FavoriteServiceID  uint           `gorm:""`
+	LastIP             string         `gorm:"size:255"`
+	LastLogin          string         `gorm:"size:255"`
+	TotalLogins        int
+	TotalUsageDuration int
 }
 
 type UserMetricsRepository interface {

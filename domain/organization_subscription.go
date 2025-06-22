@@ -2,6 +2,7 @@ package domain
 
 import (
 	"context"
+	"time"
 
 	"gorm.io/gorm"
 )
@@ -9,15 +10,18 @@ import (
 // ONE TO ONE WITH ORGANIZATION
 
 type OrganizationSubscription struct {
-	gorm.Model
-	Active                   bool    `gorm:"default:false"`
-	OrganizationID           uint    `gorm:"not null;uniqueIndex"`
-	SubscriptionValue        float64 `gorm:"not null"`
-	SubscriptionPeriod       string  `gorm:"not null"`
-	SubscriptionUsersLimit   int     `gorm:"not null"`
-	SubscriptionReportsLimit int     `gorm:"not null"`
-	SubscriptionInitDate     string  `gorm:"not null"`
-	SubscriptionEndDate      string  `gorm:"not null"`
+	ID                       uint           `gorm:"primarykey" json:"id"`
+	CreatedAt                time.Time      `json:"created_at"`
+	UpdatedAt                time.Time      `json:"updated_at"`
+	DeletedAt                gorm.DeletedAt `gorm:"index" json:"deleted_at"`
+	Active                   bool           `gorm:"default:false"`
+	OrganizationID           uint           `gorm:"not null;uniqueIndex"`
+	SubscriptionValue        float64        `gorm:"not null"`
+	SubscriptionPeriod       string         `gorm:"not null"`
+	SubscriptionUsersLimit   int            `gorm:"not null"`
+	SubscriptionReportsLimit int            `gorm:"not null"`
+	SubscriptionInitDate     string         `gorm:"not null"`
+	SubscriptionEndDate      string         `gorm:"not null"`
 }
 
 type OrganizationSubscriptionRepository interface {

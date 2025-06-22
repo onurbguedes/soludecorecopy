@@ -2,6 +2,7 @@ package domain
 
 import (
 	"context"
+	"time"
 
 	"gorm.io/gorm"
 )
@@ -10,9 +11,12 @@ import (
 // Admin, Manager, User, Guest
 
 type UserRole struct {
-	gorm.Model
-	RoleName string `gorm:"size:255;uniqueIndex;not null"`
-	Users    []User `gorm:"foreignKey:RoleID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
+	ID        uint           `gorm:"primarykey" json:"id"`
+	CreatedAt time.Time      `json:"created_at"`
+	UpdatedAt time.Time      `json:"updated_at"`
+	DeletedAt gorm.DeletedAt `gorm:"index" json:"deleted_at"`
+	RoleName  string         `gorm:"size:255;uniqueIndex;not null"`
+	Users     []User         `gorm:"foreignKey:RoleID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
 }
 
 type UserRoleRepository interface {

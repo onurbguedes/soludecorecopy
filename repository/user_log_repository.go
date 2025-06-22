@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"errors"
 
 	"time"
 
@@ -52,6 +53,29 @@ func (r *userLogRepository) GetByDate(ctx context.Context, userID uint, date tim
 		return nil, err
 	}
 	return logs, nil
+}
+
+// GetUserStatistics retorna a data do último acesso e a contagem de acessos nos últimos 30 dias
+func (r *userLogRepository) GetUserStatistics(ctx context.Context, userID uint) (lastAccess time.Time, accessCount30 int64, err error) {
+	// Último acesso
+	var lastLog domain.UserLog
+	if err := r.db.WithContext(ctx).Where("user_id = ?", userID).Order("created_at desc").First(&lastLog).Error; err != nil {
+		if !errors.Is(err, gorm.ErrRecordNotFound) {
+			return time.Time{}, 0, err
+		}
+		// Se não houver logs, o lastAccess é zero e o erro é ignorado
+	}
+	lastAccess = lastLog.CreatedAt
+
+	// Contagem de acessos nos últimos 30 dias
+	thirtyDaysAgo := time.Now().AddDate(0, 0, -30)
+	if err := r.db.WithContext(ctx).Model(&domain.UserLog{}).
+		Where("user_id = ? AND created_at >= ?", userID, thirtyDaysAgo).
+		Count(&accessCount30).Error; err != nil {
+		return time.Time{}, 0, err
+	}
+
+	return lastAccess, accessCount30, nil
 }
 
 // DeleteByID deleta um log de usuário específico pelo ID

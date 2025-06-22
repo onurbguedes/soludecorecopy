@@ -164,6 +164,282 @@ const docTemplate = `{
                 }
             }
         },
+        "/organization": {
+            "post": {
+                "description": "Creates an organization and returns it with a unique 8-character code.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Organization"
+                ],
+                "summary": "Create a new organization",
+                "parameters": [
+                    {
+                        "description": "Organization creation request",
+                        "name": "organization",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/domain.CreateOrganization"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/domain.PublicOrganization"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "$ref": "#/definitions/domain.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Failed to create organization",
+                        "schema": {
+                            "$ref": "#/definitions/domain.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/organization/{id}": {
+            "delete": {
+                "description": "Soft-deletes an organization by setting the 'deleted_at' field.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Organization"
+                ],
+                "summary": "Delete an organization",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Organization ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "description": "Invalid organization ID",
+                        "schema": {
+                            "$ref": "#/definitions/domain.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Failed to delete organization",
+                        "schema": {
+                            "$ref": "#/definitions/domain.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/organization/{id}/reset-code": {
+            "patch": {
+                "description": "Generates a new unique 8-character code for an organization.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Organization"
+                ],
+                "summary": "Reset organization's unique code",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Organization ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "new_code": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid organization ID",
+                        "schema": {
+                            "$ref": "#/definitions/domain.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Failed to reset code",
+                        "schema": {
+                            "$ref": "#/definitions/domain.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/organization/{id}/service-categories": {
+            "get": {
+                "description": "Retrieves a list of unique service categories (tags) from all applications subscribed to by an organization.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Organization"
+                ],
+                "summary": "Get unique service categories for an organization",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Organization ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid organization ID",
+                        "schema": {
+                            "$ref": "#/definitions/domain.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Failed to fetch service categories",
+                        "schema": {
+                            "$ref": "#/definitions/domain.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/organization/{id}/user-statistics": {
+            "get": {
+                "description": "Retrieves access statistics for all users in an organization, including last access and 30-day access count.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Organization"
+                ],
+                "summary": "Get user statistics for an organization",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Organization ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/domain.UserStatistic"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid organization ID",
+                        "schema": {
+                            "$ref": "#/definitions/domain.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Failed to fetch user statistics",
+                        "schema": {
+                            "$ref": "#/definitions/domain.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/organization/{id}/users": {
+            "get": {
+                "description": "Retrieves a paginated list of users for a given organization.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Organization"
+                ],
+                "summary": "Get users by organization",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Organization ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Limit per page",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 0,
+                        "description": "Offset for pagination",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/domain.PublicUser"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid organization ID",
+                        "schema": {
+                            "$ref": "#/definitions/domain.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Failed to fetch users",
+                        "schema": {
+                            "$ref": "#/definitions/domain.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/refresh-token": {
             "post": {
                 "description": "Refreshes the user's access token",
@@ -260,6 +536,57 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found - User not found",
+                        "schema": {
+                            "$ref": "#/definitions/domain.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/domain.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/service/{serviceID}/organization/{organizationID}": {
+            "delete": {
+                "description": "Unlinks a service from an organization.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Service"
+                ],
+                "summary": "Unset Service Availability",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Service ID",
+                        "name": "serviceID",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Organization ID",
+                        "name": "organizationID",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Service unlinked successfully"
+                    },
+                    "400": {
+                        "description": "Invalid service or organization ID",
+                        "schema": {
+                            "$ref": "#/definitions/domain.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found - The association does not exist",
                         "schema": {
                             "$ref": "#/definitions/domain.ErrorResponse"
                         }
@@ -872,7 +1199,7 @@ const docTemplate = `{
         },
         "/user/create": {
             "post": {
-                "description": "Create a new user account with the input payload",
+                "description": "Create a new user account with the input payload, linked to an organization via its unique code.",
                 "consumes": [
                     "application/json"
                 ],
@@ -886,7 +1213,7 @@ const docTemplate = `{
                 "operationId": "createUser",
                 "parameters": [
                     {
-                        "description": "User object",
+                        "description": "User creation request",
                         "name": "user",
                         "in": "body",
                         "required": true,
@@ -906,7 +1233,7 @@ const docTemplate = `{
                         }
                     },
                     "500": {
-                        "description": "Internal Server Error",
+                        "description": "Internal Server Error - Failed to create user or organization not found",
                         "schema": {
                             "$ref": "#/definitions/domain.ErrorResponse"
                         }
@@ -970,7 +1297,7 @@ const docTemplate = `{
         },
         "/user/{id}": {
             "put": {
-                "description": "Update user by ID",
+                "description": "Update's a user's first and last name. A user can only update their own profile.",
                 "consumes": [
                     "application/json"
                 ],
@@ -980,23 +1307,23 @@ const docTemplate = `{
                 "tags": [
                     "User"
                 ],
-                "summary": "Update user",
+                "summary": "Update user's profile information",
                 "operationId": "updateUser",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "User ID",
+                        "description": "User ID to update",
                         "name": "id",
                         "in": "path",
                         "required": true
                     },
                     {
-                        "description": "User object",
+                        "description": "Fields to update",
                         "name": "user",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.User"
+                            "$ref": "#/definitions/domain.UpdateUserRequest"
                         }
                     }
                 ],
@@ -1005,7 +1332,13 @@ const docTemplate = `{
                         "description": "User updated successfully"
                     },
                     "400": {
-                        "description": "Bad Request - Invalid input",
+                        "description": "Bad Request - Invalid input or user ID",
+                        "schema": {
+                            "$ref": "#/definitions/domain.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized - User can only update their own profile",
                         "schema": {
                             "$ref": "#/definitions/domain.ErrorResponse"
                         }
@@ -1019,14 +1352,14 @@ const docTemplate = `{
                 }
             },
             "delete": {
-                "description": "Delete user by ID",
+                "description": "Marks a user as deleted by setting the 'deleted_at' field.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "User"
                 ],
-                "summary": "Delete user",
+                "summary": "Soft-delete a user",
                 "operationId": "deleteUser",
                 "parameters": [
                     {
@@ -1094,25 +1427,48 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "domain.CreateOrganization": {
+            "type": "object",
+            "required": [
+                "name",
+                "organization_role_id"
+            ],
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "organization_role_id": {
+                    "type": "integer"
+                }
+            }
+        },
         "domain.CreateUser": {
             "type": "object",
             "required": [
                 "email",
-                "organization_id",
-                "password",
-                "role"
+                "first_name",
+                "last_name",
+                "organization_code",
+                "password"
             ],
             "properties": {
                 "email": {
                     "type": "string"
                 },
-                "organization_id": {
-                    "type": "integer"
-                },
-                "password": {
+                "first_name": {
                     "type": "string"
                 },
-                "role": {
+                "last_name": {
+                    "type": "string"
+                },
+                "organization_code": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string",
+                    "minLength": 8
+                },
+                "role_id": {
                     "type": "integer"
                 }
             }
@@ -1238,6 +1594,26 @@ const docTemplate = `{
                 }
             }
         },
+        "domain.PublicOrganization": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "logo_url": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "nickname": {
+                    "type": "string"
+                }
+            }
+        },
         "domain.PublicService": {
             "type": "object",
             "properties": {
@@ -1326,6 +1702,17 @@ const docTemplate = `{
                 }
             }
         },
+        "domain.UpdateUserRequest": {
+            "type": "object",
+            "properties": {
+                "first_name": {
+                    "type": "string"
+                },
+                "last_name": {
+                    "type": "string"
+                }
+            }
+        },
         "domain.UseService": {
             "type": "object",
             "properties": {
@@ -1337,8 +1724,19 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.User": {
-            "type": "object"
+        "domain.UserStatistic": {
+            "type": "object",
+            "properties": {
+                "access_count_30": {
+                    "type": "integer"
+                },
+                "last_access": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
         }
     },
     "securityDefinitions": {

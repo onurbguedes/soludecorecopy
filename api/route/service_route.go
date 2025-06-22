@@ -27,5 +27,6 @@ func NewServiceRouter(env *bootstrap.Env, timeout time.Duration, db *gorm.DB, gr
 	group.GET("/services/organization", sc.GetServicesByOrganization)
 	group.PUT("/service/:serviceID", sc.UpdateService)
 	group.DELETE("/service/:serviceID", sc.DeleteService)
+	group.DELETE("/service/:serviceID/organization/:organizationID", sc.UnsetServiceAvailabilityToOrganization)
 	group.PATCH("/service/heartbeat", sc.HeartbeatService) // "update" usage duration
 }

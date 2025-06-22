@@ -1,6 +1,7 @@
 package internal
 
 import (
+	"math/rand"
 	"strconv"
 	"strings"
 	"time"
@@ -43,4 +44,14 @@ func ParseDelimitedStrings(s string) []string {
 // Parse time.Duration to int (seconds)
 func ToSeconds(d time.Duration) int {
 	return int(d.Seconds())
+}
+
+// GenerateRandomCode8 generates a random 8-character alphanumeric string
+func GenerateRandomCode8() string {
+	const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+	b := make([]byte, 8)
+	for i := range b {
+		b[i] = charset[rand.Intn(len(charset))]
+	}
+	return string(b)
 }

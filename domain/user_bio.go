@@ -2,6 +2,7 @@ package domain
 
 import (
 	"context"
+	"time"
 
 	"gorm.io/gorm"
 )
@@ -9,13 +10,16 @@ import (
 // ONE TO ONE WITH USER
 
 type UserBio struct {
-	gorm.Model
-	UserID    uint   `gorm:"not null;uniqueIndex"`
-	FirstName string `gorm:"size:255"`
-	SurName   string `gorm:"size:255"`
-	Position  string `gorm:"size:255"`
-	Phone     string `gorm:"size:255"`
-	Sex       string `gorm:"size:255"`
+	ID        uint           `gorm:"primarykey" json:"id"`
+	CreatedAt time.Time      `json:"created_at"`
+	UpdatedAt time.Time      `json:"updated_at"`
+	DeletedAt gorm.DeletedAt `gorm:"index" json:"deleted_at"`
+	UserID    uint           `gorm:"not null;uniqueIndex"`
+	FirstName string         `gorm:"size:255"`
+	SurName   string         `gorm:"size:255"`
+	Position  string         `gorm:"size:255"`
+	Phone     string         `gorm:"size:255"`
+	Sex       string         `gorm:"size:255"`
 }
 
 type UserBioRepository interface {

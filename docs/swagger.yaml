@@ -1,20 +1,36 @@
 basePath: /
 definitions:
+  domain.CreateOrganization:
+    properties:
+      name:
+        type: string
+      organization_role_id:
+        type: integer
+    required:
+    - name
+    - organization_role_id
+    type: object
   domain.CreateUser:
     properties:
       email:
         type: string
-      organization_id:
-        type: integer
-      password:
+      first_name:
         type: string
-      role:
+      last_name:
+        type: string
+      organization_code:
+        type: string
+      password:
+        minLength: 8
+        type: string
+      role_id:
         type: integer
     required:
     - email
-    - organization_id
+    - first_name
+    - last_name
+    - organization_code
     - password
-    - role
     type: object
   domain.ErrorResponse:
     properties:
@@ -95,6 +111,19 @@ definitions:
           type: string
         type: array
     type: object
+  domain.PublicOrganization:
+    properties:
+      code:
+        type: string
+      id:
+        type: integer
+      logo_url:
+        type: string
+      name:
+        type: string
+      nickname:
+        type: string
+    type: object
   domain.PublicService:
     properties:
       app_url:
@@ -152,6 +181,13 @@ definitions:
       message:
         type: string
     type: object
+  domain.UpdateUserRequest:
+    properties:
+      first_name:
+        type: string
+      last_name:
+        type: string
+    type: object
   domain.UseService:
     properties:
       log_id:
@@ -159,7 +195,14 @@ definitions:
       service:
         $ref: '#/definitions/domain.PublicService'
     type: object
-  domain.User:
+  domain.UserStatistic:
+    properties:
+      access_count_30:
+        type: integer
+      last_access:
+        type: string
+      name:
+        type: string
     type: object
 externalDocs:
   description: OpenAPI
@@ -273,6 +316,191 @@ paths:
       summary: Login Guest
       tags:
       - Auth User
+  /organization:
+    post:
+      consumes:
+      - application/json
+      description: Creates an organization and returns it with a unique 8-character
+        code.
+      parameters:
+      - description: Organization creation request
+        in: body
+        name: organization
+        required: true
+        schema:
+          $ref: '#/definitions/domain.CreateOrganization'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/domain.PublicOrganization'
+        "400":
+          description: Invalid input
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Failed to create organization
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      summary: Create a new organization
+      tags:
+      - Organization
+  /organization/{id}:
+    delete:
+      description: Soft-deletes an organization by setting the 'deleted_at' field.
+      parameters:
+      - description: Organization ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Invalid organization ID
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Failed to delete organization
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      summary: Delete an organization
+      tags:
+      - Organization
+  /organization/{id}/reset-code:
+    patch:
+      description: Generates a new unique 8-character code for an organization.
+      parameters:
+      - description: Organization ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            properties:
+              new_code:
+                type: string
+            type: object
+        "400":
+          description: Invalid organization ID
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Failed to reset code
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      summary: Reset organization's unique code
+      tags:
+      - Organization
+  /organization/{id}/service-categories:
+    get:
+      description: Retrieves a list of unique service categories (tags) from all applications
+        subscribed to by an organization.
+      parameters:
+      - description: Organization ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              type: string
+            type: array
+        "400":
+          description: Invalid organization ID
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Failed to fetch service categories
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      summary: Get unique service categories for an organization
+      tags:
+      - Organization
+  /organization/{id}/user-statistics:
+    get:
+      description: Retrieves access statistics for all users in an organization, including
+        last access and 30-day access count.
+      parameters:
+      - description: Organization ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.UserStatistic'
+            type: array
+        "400":
+          description: Invalid organization ID
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Failed to fetch user statistics
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      summary: Get user statistics for an organization
+      tags:
+      - Organization
+  /organization/{id}/users:
+    get:
+      description: Retrieves a paginated list of users for a given organization.
+      parameters:
+      - description: Organization ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - default: 10
+        description: Limit per page
+        in: query
+        name: limit
+        type: integer
+      - default: 0
+        description: Offset for pagination
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.PublicUser'
+            type: array
+        "400":
+          description: Invalid organization ID
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Failed to fetch users
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      summary: Get users by organization
+      tags:
+      - Organization
   /refresh-token:
     post:
       consumes:
@@ -346,6 +574,40 @@ paths:
       summary: Reset Password
       tags:
       - Auth User
+  /service/{serviceID}/organization/{organizationID}:
+    delete:
+      description: Unlinks a service from an organization.
+      parameters:
+      - description: Service ID
+        in: path
+        name: serviceID
+        required: true
+        type: integer
+      - description: Organization ID
+        in: path
+        name: organizationID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Service unlinked successfully
+        "400":
+          description: Invalid service or organization ID
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "404":
+          description: Not Found - The association does not exist
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      summary: Unset Service Availability
+      tags:
+      - Service
   /services:
     get:
       description: Gets all available services
@@ -725,7 +987,7 @@ paths:
       - UserServiceLog
   /user/{id}:
     delete:
-      description: Delete user by ID
+      description: Marks a user as deleted by setting the 'deleted_at' field.
       operationId: deleteUser
       parameters:
       - description: User ID
@@ -742,40 +1004,45 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/domain.ErrorResponse'
-      summary: Delete user
+      summary: Soft-delete a user
       tags:
       - User
     put:
       consumes:
       - application/json
-      description: Update user by ID
+      description: Update's a user's first and last name. A user can only update their
+        own profile.
       operationId: updateUser
       parameters:
-      - description: User ID
+      - description: User ID to update
         in: path
         name: id
         required: true
         type: string
-      - description: User object
+      - description: Fields to update
         in: body
         name: user
         required: true
         schema:
-          $ref: '#/definitions/domain.User'
+          $ref: '#/definitions/domain.UpdateUserRequest'
       produces:
       - application/json
       responses:
         "200":
           description: User updated successfully
         "400":
-          description: Bad Request - Invalid input
+          description: Bad Request - Invalid input or user ID
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "401":
+          description: Unauthorized - User can only update their own profile
           schema:
             $ref: '#/definitions/domain.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
             $ref: '#/definitions/domain.ErrorResponse'
-      summary: Update user
+      summary: Update user's profile information
       tags:
       - User
   /user/{identifier}:
@@ -815,10 +1082,11 @@ paths:
     post:
       consumes:
       - application/json
-      description: Create a new user account with the input payload
+      description: Create a new user account with the input payload, linked to an
+        organization via its unique code.
       operationId: createUser
       parameters:
-      - description: User object
+      - description: User creation request
         in: body
         name: user
         required: true
@@ -834,7 +1102,8 @@ paths:
           schema:
             $ref: '#/definitions/domain.ErrorResponse'
         "500":
-          description: Internal Server Error
+          description: Internal Server Error - Failed to create user or organization
+            not found
           schema:
             $ref: '#/definitions/domain.ErrorResponse'
       summary: Create a new user account

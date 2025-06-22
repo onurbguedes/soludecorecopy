@@ -13,8 +13,9 @@ import (
 
 func NewUserRouter(env *bootstrap.Env, timeout time.Duration, db *gorm.DB, group *gin.RouterGroup) {
 	ur := repository.NewUserRepository(db)
+	or := repository.NewOrganizationRepository(db)
 	uc := &controller.UserController{
-		UserUsecase: usecase.NewUserUsecase(ur, timeout),
+		UserUsecase: usecase.NewUserUsecase(ur, or, timeout),
 		Env:         env,
 	}
 

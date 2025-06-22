@@ -1,15 +1,21 @@
 package domain
 
 import (
+	"time"
+
 	"gorm.io/gorm"
 )
 
 // ONE TO ONE WITH USER
 
 type UserConfig struct {
-	gorm.Model
-	UserID          uint                `gorm:"not null;uniqueIndex"`
-	ServicesConfigs []UserServiceConfig `gorm:"foreignKey:UserConfigID"`
+	ID        uint           `gorm:"primarykey" json:"id"`
+	CreatedAt time.Time      `json:"created_at"`
+	UpdatedAt time.Time      `json:"updated_at"`
+	DeletedAt gorm.DeletedAt `gorm:"index" json:"deleted_at"`
+	UserID    uint           `gorm:"not null;uniqueIndex"`
+	Theme     string         `gorm:"size:255"`
+	Language  string         `gorm:"size:255"`
 }
 
 type UserConfigRepository interface {

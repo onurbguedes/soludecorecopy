@@ -16,15 +16,15 @@ type UserController struct {
 }
 
 // @Summary Create a new user account
-// @Description Create a new user account with the input payload
+// @Description Create a new user account with the input payload, linked to an organization via its unique code.
 // @Tags User
 // @ID createUser
 // @Accept json
 // @Produce json
-// @Param user body domain.CreateUser true "User object"
+// @Param user body domain.CreateUser true "User creation request"
 // @Success 201 "User created successfully"
 // @Failure 400 {object} domain.ErrorResponse "Bad Request - Invalid input"
-// @Failure 500 {object} domain.ErrorResponse "Internal Server Error"
+// @Failure 500 {object} domain.ErrorResponse "Internal Server Error - Failed to create user or organization not found"
 // @Router /user/create [post]
 func (uc *UserController) CreateUser(c *gin.Context) {
 	var user domain.CreateUser
@@ -89,21 +89,22 @@ func (uc *UserController) GetUser(c *gin.Context) {
 	c.JSON(http.StatusOK, parser.ToSuccessResponse(user))
 }
 
-// @Summary Update user
-// @Description Update user by ID
+// @Summary Update user's profile information
+// @Description Update's a user's first and last name. A user can only update their own profile.
 // @Tags User
 // @ID updateUser
 // @Accept json
 // @Produce json
-// @Param id path string true "User ID"
-// @Param user body domain.User true "User object"
+// @Param id path string true "User ID to update"
+// @Param user body domain.UpdateUserRequest true "Fields to update"
 // @Success 200 "User updated successfully"
-// @Failure 400 {object} domain.ErrorResponse "Bad Request - Invalid input"
+// @Failure 400 {object} domain.ErrorResponse "Bad Request - Invalid input or user ID"
+// @Failure 401 {object} domain.ErrorResponse "Unauthorized - User can only update their own profile"
 // @Failure 500 {object} domain.ErrorResponse "Internal Server Error"
 // @Router /user/{id} [put]
 func (uc *UserController) UpdateUser(c *gin.Context) {
-	identifier := c.Param("id")
-	id, err := internal.ParseUint(identifier)
+	targetUserIDStr := c.Param("id")
+	targetUserID, err := internal.ParseUint(targetUserIDStr)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, domain.ErrorResponse{
 			Message: "Invalid user ID: " + err.Error(),
@@ -111,15 +112,21 @@ func (uc *UserController) UpdateUser(c *gin.Context) {
 		return
 	}
 
-	var user domain.User
-	if err := c.ShouldBindJSON(&user); err != nil {
+	authenticatedUserID, exists := c.Get("x-user-id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "User ID not found in token"})
+		return
+	}
+
+	var req domain.UpdateUserRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, domain.ErrorResponse{
 			Message: "Invalid input: " + err.Error(),
 		})
 		return
 	}
 
-	err = uc.UserUsecase.Update(c, id, &user)
+	err = uc.UserUsecase.Update(c, authenticatedUserID.(uint), targetUserID, &req)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{
 			Message: "Failed to update user: " + err.Error(),
@@ -130,8 +137,8 @@ func (uc *UserController) UpdateUser(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{})
 }
 
-// @Summary Delete user
-// @Description Delete user by ID
+// @Summary Soft-delete a user
+// @Description Marks a user as deleted by setting the 'deleted_at' field.
 // @Tags User
 // @ID deleteUser
 // @Produce json

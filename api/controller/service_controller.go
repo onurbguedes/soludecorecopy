@@ -163,6 +163,48 @@ func (sc *ServiceController) SetServiceAvailabilityToOrganization(c *gin.Context
 	c.JSON(http.StatusOK, domain.SuccessResponse{Message: "Service availability set successfully."})
 }
 
+// UnsetServiceAvailabilityToOrganization desvincula um service a uma organização
+// @Summary Unset Service Availability
+// @Description Unlinks a service from an organization.
+// @Tags Service
+// @Produce json
+// @Param serviceID path int true "Service ID"
+// @Param organizationID path int true "Organization ID"
+// @Success 204 "Service unlinked successfully"
+// @Failure 400 {object} domain.ErrorResponse "Invalid service or organization ID"
+// @Failure 404 {object} domain.ErrorResponse "Not Found - The association does not exist"
+// @Failure 500 {object} domain.ErrorResponse "Internal Server Error"
+// @Router /service/{serviceID}/organization/{organizationID} [delete]
+func (sc *ServiceController) UnsetServiceAvailabilityToOrganization(c *gin.Context) {
+	serviceID := c.Param("serviceID")
+	organizationID := c.Param("organizationID")
+
+	var sID, oID uint
+	_, err := fmt.Sscanf(serviceID, "%d", &sID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid serviceID"})
+		return
+	}
+	_, err = fmt.Sscanf(organizationID, "%d", &oID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid organizationID"})
+		return
+	}
+
+	err = sc.ServiceUsecase.UnsetAvailabilityToOrganization(c, sID, oID)
+	if err != nil {
+		switch err {
+		case domain.ErrNotFound:
+			c.JSON(http.StatusNotFound, domain.ErrorResponse{Message: err.Error()})
+		default:
+			c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: err.Error()})
+		}
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+}
+
 // GetServiceApplication
 // @Summary Start using a service (create a usage log)
 // @Description Logs that a user started using a service, returns log ID and public service data
